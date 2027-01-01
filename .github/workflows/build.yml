@@ -35,3 +35,25 @@ jobs:
         with:
           name: LosslessTransfer-APK
           path: app-release.apk
+
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+      - name: Build Windows app
+        shell: bash
+        run: |
+          flutter create --org com.example --project-name lossless_transfer --platforms=windows winapp
+          cp pubspec.yaml winapp/
+          cp *.dart winapp/lib/
+          rm -rf winapp/test
+          cd winapp
+          flutter pub get
+          flutter build windows --release
+      - uses: actions/upload-artifact@v6
+        with:
+          name: LosslessTransfer-Windows
+          path: winapp/build/windows/x64/runner/Release
